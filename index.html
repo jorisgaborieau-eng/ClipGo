@@ -1,73 +1,1131 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CLIPGO</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090914">
+<title>CLIPGO V2 - Gaming Studio</title>
 <style>
+:root{
+ --bg:#090914;--panel:#17172a;--panel2:#22223a;
+ --purple:#8057ff;--pink:#d15cff;
+ --white:#fff;--muted:#aaa8c2;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#101018;color:white;font-family:Arial,sans-serif}
-header{padding:22px;background:#191925;text-align:center}
-h1{color:#8b70ff;margin:0;font-size:32px}
-main{padding:20px}
-button,.upload{background:#7957ff;color:white;border:0;border-radius:12px;padding:14px;width:100%;margin:8px 0;font-size:16px;display:block;text-align:center}
-section{background:#1d1d2b;padding:16px;border-radius:15px;margin-bottom:16px}
-input{display:none}
-video{width:100%;border-radius:12px;margin-top:12px}
-#gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-small{color:#aaa}
+body{
+ margin:0;background:var(--bg);color:var(--white);
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:18px;background:#111020;
+ border-bottom:1px solid #ffffff18;
+ display:flex;justify-content:space-between;align-items:center;
+ position:sticky;top:0;z-index:5;
+}
+.logo{
+ font-size:26px;font-weight:900;
+ background:linear-gradient(90deg,#9876ff,#e16bff);
+ color:transparent;background-clip:text;
+}
+.logo small{display:block;font-size:9px;color:#aaa;letter-spacing:3px}
+main{max-width:850px;margin:auto;padding:15px 13px 100px}
+.card{
+ background:var(--panel);border:1px solid #ffffff12;
+ border-radius:17px;padding:15px;margin-bottom:15px;
+}
+h2{font-size:17px;margin:0 0 13px}
+p{color:var(--muted);font-size:13px}
+button,.upload{
+ border:0;border-radius:11px;padding:13px;
+ background:linear-gradient(100deg,var(--purple),var(--pink));
+ color:white;font-weight:bold;cursor:pointer;
+}
+button:disabled{opacity:.35;cursor:not-allowed}
+.secondary{
+ background:#292840;border:1px solid #ffffff18;
+}
+.full{width:100%;margin-top:8px}
+input[type=file]{display:none}
+.upload{
+ display:block;text-align:center;padding:16px;
+ background:#8057ff20;border:1px dashed #987aff;
+}
+.cliplist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.clip{
+ display:flex;align-items:center;gap:9px;
+ background:var(--panel2);padding:10px;border-radius:11px;
+ border:1px solid transparent;
+}
+.clip.selected{border-color:#a88bff}
+.clipname{flex:1;min-width:0;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.clip button{padding:8px;font-size:12px}
+.preview{
+ background:#000;border-radius:13px;overflow:hidden;
+ aspect-ratio:16/9;display:grid;place-items:center;
+ position:relative;
+}
+#video{width:100%;height:100%;object-fit:contain}
+#video[hidden]{display:none}
+#placeholder{color:#777;text-align:center}
+#caption{
+ position:absolute;bottom:9%;left:5%;width:90%;
+ text-align:center;font-size:clamp(18px,5vw,36px);
+ font-weight:900;text-shadow:0 3px 7px black;
+ pointer-events:none;white-space:pre-wrap;
+}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.control{
+ background:#222238;padding:11px;border-radius:11px;
+}
+.control label{display:block;font-size:11px;color:#c5baff;margin-bottom:8px}
+.control input[type=text],.control select{
+ width:100%;background:#10101c;color:white;
+ padding:10px;border:1px solid #49445f;border-radius:8px;
+}
+.control input[type=range]{width:100%;accent-color:#a17aff}
+.value{font-size:11px;color:#b9a2ff;float:right}
+.actions{display:flex;gap:8px;margin-top:10px}
+.actions button{flex:1}
+.status{color:#64e3ae;font-size:12px;margin-top:12px;min-height:18px}
+.timeline{margin-top:15px}
+.timeline label{
+ display:flex;justify-content:space-between;
+ font-size:11px;color:var(--muted);margin:10px 0;
+}
+.timeline input{width:100%;accent-color:#9c78ff}
+.note{font-size:11px;line-height:1.5;color:#8f8ca6}
+nav{
+ position:fixed;bottom:0;left:0;right:0;
+ background:#141326ed;border-top:1px solid #ffffff18;
+ display:flex;justify-content:space-around;padding:12px;
+}
+nav button{background:none;font-size:12px;color:#c8baff}
+nav span{display:block;font-size:20px;margin-bottom:3px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
+
 <header>
-<h1>CLIPGO</h1>
-<p>TES CLIPS. TON STYLE. TON MOMENT.</p>
+ <div class="logo">CLIPGO<small>GAMING STUDIO V2</small></div>
+ <span>🎮 V2</span>
 </header>
+
 <main>
-<section>
-<h2>🎮 Mes clips</h2>
-<label class="upload" for="files">+ Importer mes clips</label>
-<input id="files" type="file" accept="video/*" multiple>
-<div id="gallery"></div>
+
+<section class="card">
+ <h2>🎬 Ma bibliothèque</h2>
+ <label class="upload" for="files">＋ IMPORTER MES VIDÉOS</label>
+ <input id="files" type="file" accept="video/*" multiple>
+ <div id="cliplist" class="cliplist">
+  <p>Aucune vidéo importée.</p>
+ </div>
 </section>
-<section>
-<h2>✂️ Auto-Edit</h2>
-<p>Crée ton montage rapidement.</p>
-<button onclick="autoEdit()">Lancer Auto-Edit</button>
-<p id="status">Aucun montage lancé.</p>
+
+<section class="card">
+ <h2>✂️ Studio de montage</h2>
+ <div class="preview" id="preview">
+  <div id="placeholder">🎥<br>Choisis un clip pour commencer</div>
+  <video id="video" controls playsinline hidden></video>
+  <div id="caption"></div>
+ </div>
+
+ <div class="timeline">
+  <label>Début <span id="startText">0.0 s</span></label>
+  <input id="start" type="range" min="0" max="0" step=".1" value="0" disabled>
+  <label>Fin <span id="endText">0.0 s</span></label>
+  <input id="end" type="range" min="0" max="0" step=".1" value="0" disabled>
+ </div>
+
+ <div class="grid">
+  <div class="control">
+   <label>TITRE À AFFICHER</label>
+   <input id="title" type="text" placeholder="BUT PLEINE LUCARNE">
+  </div>
+  <div class="control">
+   <label>STYLE VISUEL</label>
+   <select id="filter">
+    <option value="none">Original</option>
+    <option value="contrast(1.25) saturate(1.5)">Hype</option>
+    <option value="grayscale(1)">Noir et blanc</option>
+    <option value="sepia(.7)">Rétro</option>
+    <option value="brightness(1.2) saturate(1.2)">Gaming lumineux</option>
+   </select>
+  </div>
+  <div class="control">
+   <label>FORMAT</label>
+   <select id="format">
+    <option value="landscape">Paysage 16:9</option>
+    <option value="portrait">Vertical 9:16</option>
+    <option value="square">Carré 1:1</option>
+   </select>
+  </div>
+  <div class="control">
+   <label>VITESSE</label>
+   <select id="speed">
+    <option value="1">Normale</option>
+    <option value=".5">Ralenti 0,5x</option>
+    <option value=".75">Ralenti 0,75x</option>
+    <option value="1.25">Accéléré 1,25x</option>
+    <option value="1.5">Accéléré 1,5x</option>
+    <option value="2">Accéléré 2x</option>
+   </select>
+  </div>
+ </div>
+
+ <div class="actions">
+  <button class="secondary" id="play" disabled>▶ Lire</button>
+  <button class="secondary" id="auto" disabled>⚡ AUTO-EDIT</button>
+ </div>
 </section>
-<section>
-<h2>🎬 Custom Edit</h2>
-<p>Prépare ton montage personnalisé.</p>
-<button onclick="customEdit()">Ouvrir Custom Edit</button>
-<p id="custom"></p>
+
+<section class="card">
+ <h2>🎵 Musique</h2>
+ <label class="upload" for="music">＋ AJOUTER UNE MUSIQUE</label>
+ <input id="music" type="file" accept="audio/*">
+ <p id="musicName">Aucune musique ajoutée.</p>
+ <audio id="audio" controls style="width:100%;display:none"></audio>
+ <div class="control" style="margin-top:12px">
+  <label>VOLUME MUSIQUE <span id="volumeText">70%</span></label>
+  <input id="volume" type="range" min="0" max="100" value="70">
+ </div>
 </section>
-<section>
-<h2>⭐ Mon CLIPGO</h2>
-<p>Ta galerie de moments gaming.</p>
+
+<section class="card">
+ <h2>📤 Exportation</h2>
+ <p>Assemble les clips dans l'ordre de ta bibliothèque et applique tes réglages.</p>
+ <button class="full" id="export" disabled>⬇ EXPORTER MON MONTAGE</button>
+ <div class="status" id="status">En attente de clips.</div>
+ <p class="note">
+ Export WebM avec MediaRecorder lorsque le navigateur le prend en charge.
+ Garde cette page ouverte pendant le rendu. Le téléchargement est local.
+ </p>
 </section>
+
 </main>
+
+<nav>
+ <button onclick="document.getElementById('files').click()"><span>＋</span>Importer</button>
+ <button onclick="document.querySelector('.preview').scrollIntoView({behavior:'smooth'})"><span>✂️</span>Studio</button>
+ <button onclick="document.getElementById('export').scrollIntoView({behavior:'smooth'})"><span>⬇</span>Exporter</button>
+</nav>
+
 <script>
-const files=document.getElementById('files');
-files.onchange=()=>{
-const gallery=document.getElementById('gallery');
-gallery.innerHTML='';
-[...files.files].forEach(file=>{
-const url=URL.createObjectURL(file);
-const video=document.createElement('video');
-video.src=url;
-video.controls=true;
-gallery.appendChild(video);
+const $=id=>document.getElementById(id);
+const video=$('video');
+const canvas=document.createElement('canvas');
+const ctx=canvas.getContext('2d');
+
+let clips=[];
+let selected=-1;
+let musicURL=null;
+let videoStream=null;
+let musicStream=null;
+let animation=null;
+
+function message(text){$('status').textContent=text}
+function duration(n){return Number(n||0).toFixed(1)+' s'}
+
+$('files').addEventListener('change',e=>{
+ for(const file of e.target.files){
+  if(!file.type.startsWith('video/'))continue;
+  clips.push({
+   file,
+   url:URL.createObjectURL(file),
+   name:file.name,
+   start:0,
+   end:null
+  });
+ }
+ render();
+ if(selected<0&&clips.length)select(0);
+ e.target.value='';
 });
+
+function render(){
+ $('cliplist').innerHTML='';
+ if(!clips.length){
+  $('cliplist').innerHTML='<p>Aucune vidéo importée.</p>';
+  return;
+ }
+ clips.forEach((clip,i)=>{
+  const div=document.createElement('div');
+  div.className='clip'+(i===selected?' selected':'');
+  const name=document.createElement('div');
+  name.className='clipname';
+  name.textContent=(i+1)+'. '+clip.name;
+  const choose=document.createElement('button');
+  choose.textContent='Ouvrir';
+  choose.onclick=()=>select(i);
+  const up=document.createElement('button');
+  up.textContent='↑';
+  up.disabled=i===0;
+  up.onclick=()=>move(i,-1);
+  const down=document.createElement('button');
+  down.textContent='↓';
+  down.disabled=i===clips.length-1;
+  down.onclick=()=>move(i,1);
+  const del=document.createElement('button');
+  del.textContent='✕';
+  del.className='secondary';
+  del.onclick=()=>removeClip(i);
+  div.append(name,choose,up,down,del);
+  $('cliplist').appendChild(div);
+ });
+ $('export').disabled=!clips.length;
+ $('auto').disabled=!clips.length;
+}
+
+function select(i){
+ selected=i;
+ const clip=clips[i];
+ video.src=clip.url;
+ video.hidden=false;
+ $('placeholder').style.display='none';
+ video.onloadedmetadata=()=>{
+  if(clip.end===null)clip.end=video.duration;
+  $('start').max=video.duration;
+  $('end').max=video.duration;
+  $('start').value=clip.start;
+  $('end').value=clip.end;
+  $('start').disabled=false;
+  $('end').disabled=false;
+  $('startText').textContent=duration(clip.start);
+  $('endText').textContent=duration(clip.end);
+  $('play').disabled=false;
+  message('Clip chargé : '+clip.name);
+ };
+ video.load();
+ render();
+}
+
+function move(i,delta){
+ const target=i+delta;
+ if(target<0||target>=clips.length)return;
+ [clips[i],clips[target]]=[clips[target],clips[i]];
+ if(selected===i)selected=target;
+ else if(selected===target)selected=i;
+ render();
+}
+
+function removeClip(i){
+ URL.revokeObjectURL(clips[i].url);
+ clips.splice(i,1);
+ if(!clips.length){
+  selected=-1;video.pause();video.removeAttribute('src');
+  video.hidden=true;$('placeholder').style.display='block';
+  $('start').disabled=true;$('end').disabled=true;
+  $('play').disabled=true;
+ }else{
+  selected=-1;select(Math.min(i,clips.length-1));
+ }
+ render();
+}
+
+$('start').addEventListener('input',()=>{
+ if(selected<0)return;
+ let v=Number($('start').value);
+ const clip=clips[selected];
+ if(v>=clip.end){v=Math.max(0,clip.end-.1);$('start').value=v}
+ clip.start=v;
+ $('startText').textContent=duration(v);
+ video.currentTime=v;
+});
+
+$('end').addEventListener('input',()=>{
+ if(selected<0)return;
+ let v=Number($('end').value);
+ const clip=clips[selected];
+ if(v<=clip.start){v=Math.min(video.duration,clip.start+.1);$('end').value=v}
+ clip.end=v;
+ $('endText').textContent=duration(v);
+});
+
+$('play').onclick=async()=>{
+ if(video.paused){
+  if(video.currentTime<Number($('start').value)||
+     video.currentTime>=Number($('end').value)){
+   video.currentTime=Number($('start').value);
+  }
+  video.playbackRate=Number($('speed').value);
+  try{await video.play();$('play').textContent='Ⅱ Pause'}
+  catch(e){message('Lecture impossible : '+e.message)}
+ }else{
+  video.pause();$('play').textContent='▶ Lire';
+ }
 };
-function autoEdit(){
-document.getElementById('status').textContent=
-"Ton clip est prêt à être prévisualisé !";
+
+video.addEventListener('timeupdate',()=>{
+ if(!video.paused&&video.currentTime>=Number($('end').value)){
+  video.pause();$('play').textContent='▶ Lire';
+ }
+});
+
+$('title').addEventListener('input',()=>{
+ $('caption').textContent=$('title').value;
+});
+
+$('filter').addEventListener('change',()=>{
+ video.style.filter=$('filter').value;
+});
+
+$('format').addEventListener('change',()=>{
+ const f=$('format').value;
+ $('preview').style.aspectRatio=
+  f==='portrait'?'9/16':f==='square'?'1/1':'16/9';
+});
+
+$('speed').addEventListener('change',()=>{
+ video.playbackRate=Number($('speed').value);
+});
+
+$('music').addEventListener('change',e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ if(musicURL)URL.revokeObjectURL(musicURL);
+ musicURL=URL.createObjectURL(file);
+ $('audio').src=musicURL;
+ $('audio').style.display='block';
+ $('musicName').textContent='🎵 '+file.name;
+ e.target.value='';
+});
+
+$('volume').addEventListener('input',()=>{
+ $('volumeText').textContent=$('volume').value+'%';
+ $('audio').volume=Number($('volume').value)/100;
+});
+
+$('auto').onclick=()=>{
+ if(!clips.length)return;
+ clips.forEach(c=>{c.start=0});
+ if(selected>=0){
+  clips[selected].end=video.duration;
+  $('start').value=0;
+  $('end').value=video.duration;
+  $('startText').textContent='0.0 s';
+  $('endText').textContent=duration(video.duration);
+ }
+ $('title').value='🔥 GAMING HIGHLIGHT';
+ $('caption').textContent=$('title').value;
+ $('filter').value='contrast(1.25) saturate(1.5)';
+ video.style.filter=$('filter').value;
+ $('format').value='portrait';
+ $('format').dispatchEvent(new Event('change'));
+ message('Préréglage Hype appliqué ! Vérifie ton montage avant export.');
+};
+
+function wait(ms){return new Promise(r=>setTimeout(r,ms))}
+function loadVideo(url){
+ return new Promise((resolve,reject)=>{
+  video.pause();
+  video.onloadedmetadata=()=>resolve();
+  video.onerror=()=>reject(new Error('Impossible de lire un clip.'));
+  video.src=url;video.load();
+ });
 }
-function customEdit(){
-document.getElementById('custom').textContent=
-"Mode Custom Edit sélectionné.";
+function seek(time){
+ return new Promise(resolve=>{
+  if(Math.abs(video.currentTime-time)<.05)return resolve();
+  video.onseeked=()=>resolve();
+  video.currentTime=time;
+ });
 }
+
+function drawFrame(){
+ if(video.readyState>=2&&video.videoWidth){
+  const w=canvas.width,h=canvas.height;
+  const vw=video.videoWidth,vh=video.videoHeight;
+  const scale=Math.max(w/vw,h/vh);
+  const dw=vw*scale,dh=vh*scale;
+  ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);
+  ctx.save();
+  ctx.filter=$('filter').value;
+  ctx.drawImage(video,(w-dw)/2,(h-dh)/2,dw,dh);
+  ctx.restore();
+  const title=$('title').value;
+  if(title){
+   ctx.save();
+   ctx.font='bold 54px Arial';
+   ctx.textAlign='center';
+   ctx.lineWidth=5;
+   ctx.strokeStyle='black';
+   ctx.fillStyle='white';
+   ctx.strokeText(title,w/2,h*.88,w*.9);
+   ctx.fillText(title,w/2,h*.88,w*.9);
+   ctx.restore();
+  }
+ }
+}
+
+function animationLoop(){
+ drawFrame();
+ animation=requestAnimationFrame(animationLoop);
+}
+
+$('export').onclick=async()=>{
+ if(!clips.length)return;
+ if(!window.MediaRecorder||!canvas.captureStream||
+    !video.captureStream){
+  message('Export non pris en charge. Essaie Chrome à jour sur Android.');
+  return;
+ }
+ const button=$('export');
+ button.disabled=true;
+ button.textContent='RENDU EN COURS...';
+ let recorder;
+ let output;
+ try{
+  const format=$('format').value;
+  canvas.width=format==='portrait'?720:format==='square'?720:1280;
+  canvas.height=format==='portrait'?1280:format==='square'?720:720;
+
+  const canvasStream=canvas.captureStream(30);
+  const first=clips[0];
+  await loadVideo(first.url);
+  await seek(first.start);
+  videoStream=video.captureStream();
+
+  output=new MediaStream([
+   ...canvasStream.getVideoTracks(),
+   ...videoStream.getAudioTracks()
+  ]);
+
+  if(musicURL&&$('audio').captureStream){
+   musicStream=$('audio').captureStream();
+   musicStream.getAudioTracks().forEach(t=>output.addTrack(t));
+  }
+
+  let mime='video/webm;codecs=vp9,opus';
+  if(!MediaRecorder.isTypeSupported(mime))mime='video/webm;codecs=vp8,opus';
+  if(!MediaRecorder.isTypeSupported(mime))mime='video/webm';
+
+  recorder=new MediaRecorder(output,{mimeType:mime});
+  const chunks=[];
+  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  const finished=new Promise(resolve=>{
+   recorder.onstop=()=>{
+    const blob=new Blob(chunks,{type:mime});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;a.download='CLIPGO-GAMING-MONTAGE.webm';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    resolve();
+   };
+  });
+
+  recorder.start(500);
+  animationLoop();
+  message('Rendu en cours... ne ferme pas la page.');
+
+  if(musicURL){
+   $('audio').currentTime=0;
+   $('audio').volume=Number($('volume').value)/100;
+   await $('audio').play().catch(()=>{});
+  }
+
+  for(let i=0;i<clips.length;i++){
+   const clip=clips[i];
+   await loadVideo(clip.url);
+   await seek(clip.start);
+   video.playbackRate=Number($('speed').value);
+   await video.play();
+   await new Promise(resolve=>{
+    const check=()=>{
+     if(video.currentTime>=clip.end||video.ended){
+      video.pause();resolve();
+     }else{
+      setTimeout(check,40);
+     }
+    };
+    check();
+   });
+  }
+
+  video.pause();
+  if(animation)cancelAnimationFrame(animation);
+  $('audio').pause();
+  recorder.stop();
+  await finished;
+  message('🎉 Montage exporté ! Cherche CLIPGO-GAMING-MONTAGE.webm dans tes téléchargements.');
+ }catch(error){
+  if(animation)cancelAnimationFrame(animation);
+  if(recorder&&recorder.state!=='inactive')recorder.stop();
+  message('Erreur export : '+error.message+'. Essaie un clip plus court ou Chrome.');
+ }finally{
+  if(output)output.getTracks().forEach(t=>t.stop());
+  button.disabled=false;
+  button.textContent='⬇ EXPORTER MON MONTAGE';
+ }
+};
+
+render();
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090914">
+<title>CLIPGO V2 - Gaming Studio</title>
+<style>
+:root{
+ --bg:#090914;--panel:#17172a;--panel2:#22223a;
+ --purple:#8057ff;--pink:#d15cff;
+ --white:#fff;--muted:#aaa8c2;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--white);
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:18px;background:#111020;
+ border-bottom:1px solid #ffffff18;
+ display:flex;justify-content:space-between;align-items:center;
+ position:sticky;top:0;z-index:5;
+}
+.logo{
+ font-size:26px;font-weight:900;
+ background:linear-gradient(90deg,#9876ff,#e16bff);
+ color:transparent;background-clip:text;
+}
+.logo small{display:block;font-size:9px;color:#aaa;letter-spacing:3px}
+main{max-width:850px;margin:auto;padding:15px 13px 100px}
+.card{
+ background:var(--panel);border:1px solid #ffffff12;
+ border-radius:17px;padding:15px;margin-bottom:15px;
+}
+h2{font-size:17px;margin:0 0 13px}
+p{color:var(--muted);font-size:13px}
+button,.upload{
+ border:0;border-radius:11px;padding:13px;
+ background:linear-gradient(100deg,var(--purple),var(--pink));
+ color:white;font-weight:bold;cursor:pointer;
+}
+button:disabled{opacity:.35;cursor:not-allowed}
+.secondary{
+ background:#292840;border:1px solid #ffffff18;
+}
+.full{width:100%;margin-top:8px}
+input[type=file]{display:none}
+.upload{
+ display:block;text-align:center;padding:16px;
+ background:#8057ff20;border:1px dashed #987aff;
+}
+.cliplist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.clip{
+ display:flex;align-items:center;gap:9px;
+ background:var(--panel2);padding:10px;border-radius:11px;
+ border:1px solid transparent;
+}
+.clip.selected{border-color:#a88bff}
+.clipname{flex:1;min-width:0;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.clip button{padding:8px;font-size:12px}
+.preview{
+ background:#000;border-radius:13px;overflow:hidden;
+ aspect-ratio:16/9;display:grid;place-items:center;
+ position:relative;
+}
+#video{width:100%;height:100%;object-fit:contain}
+#video[hidden]{display:none}
+#placeholder{color:#777;text-align:center}
+#caption{
+ position:absolute;bottom:9%;left:5%;width:90%;
+ text-align:center;font-size:clamp(18px,5vw,36px);
+ font-weight:900;text-shadow:0 3px 7px black;
+ pointer-events:none;white-space:pre-wrap;
+}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.control{
+ background:#222238;padding:11px;border-radius:11px;
+}
+.control label{display:block;font-size:11px;color:#c5baff;margin-bottom:8px}
+.control input[type=text],.control select{
+ width:100%;background:#10101c;color:white;
+ padding:10px;border:1px solid #49445f;border-radius:8px;
+}
+.control input[type=range]{width:100%;accent-color:#a17aff}
+.value{font-size:11px;color:#b9a2ff;float:right}
+.actions{display:flex;gap:8px;margin-top:10px}
+.actions button{flex:1}
+.status{color:#64e3ae;font-size:12px;margin-top:12px;min-height:18px}
+.timeline{margin-top:15px}
+.timeline label{
+ display:flex;justify-content:space-between;
+ font-size:11px;color:var(--muted);margin:10px 0;
+}
+.timeline input{width:100%;accent-color:#9c78ff}
+.note{font-size:11px;line-height:1.5;color:#8f8ca6}
+nav{
+ position:fixed;bottom:0;left:0;right:0;
+ background:#141326ed;border-top:1px solid #ffffff18;
+ display:flex;justify-content:space-around;padding:12px;
+}
+nav button{background:none;font-size:12px;color:#c8baff}
+nav span{display:block;font-size:20px;margin-bottom:3px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">CLIPGO<small>GAMING STUDIO V2</small></div>
+ <span>🎮 V2</span>
+</header>
+
+<main>
+
+<section class="card">
+ <h2>🎬 Ma bibliothèque</h2>
+ <label class="upload" for="files">＋ IMPORTER MES VIDÉOS</label>
+ <input id="files" type="file" accept="video/*" multiple>
+ <div id="cliplist" class="cliplist">
+  <p>Aucune vidéo importée.</p>
+ </div>
+</section>
+
+<section class="card">
+ <h2>✂️ Studio de montage</h2>
+ <div class="preview" id="preview">
+  <div id="placeholder">🎥<br>Choisis un clip pour commencer</div>
+  <video id="video" controls playsinline hidden></video>
+  <div id="caption"></div>
+ </div>
+
+ <div class="timeline">
+  <label>Début <span id="startText">0.0 s</span></label>
+  <input id="start" type="range" min="0" max="0" step=".1" value="0" disabled>
+  <label>Fin <span id="endText">0.0 s</span></label>
+  <input id="end" type="range" min="0" max="0" step=".1" value="0" disabled>
+ </div>
+
+ <div class="grid">
+  <div class="control">
+   <label>TITRE À AFFICHER</label>
+   <input id="title" type="text" placeholder="BUT PLEINE LUCARNE">
+  </div>
+  <div class="control">
+   <label>STYLE VISUEL</label>
+   <select id="filter">
+    <option value="none">Original</option>
+    <option value="contrast(1.25) saturate(1.5)">Hype</option>
+    <option value="grayscale(1)">Noir et blanc</option>
+    <option value="sepia(.7)">Rétro</option>
+    <option value="brightness(1.2) saturate(1.2)">Gaming lumineux</option>
+   </select>
+  </div>
+  <div class="control">
+   <label>FORMAT</label>
+   <select id="format">
+    <option value="landscape">Paysage 16:9</option>
+    <option value="portrait">Vertical 9:16</option>
+    <option value="square">Carré 1:1</option>
+   </select>
+  </div>
+  <div class="control">
+   <label>VITESSE</label>
+   <select id="speed">
+    <option value="1">Normale</option>
+    <option value=".5">Ralenti 0,5x</option>
+    <option value=".75">Ralenti 0,75x</option>
+    <option value="1.25">Accéléré 1,25x</option>
+    <option value="1.5">Accéléré 1,5x</option>
+    <option value="2">Accéléré 2x</option>
+   </select>
+  </div>
+ </div>
+
+ <div class="actions">
+  <button class="secondary" id="play" disabled>▶ Lire</button>
+  <button class="secondary" id="auto" disabled>⚡ AUTO-EDIT</button>
+ </div>
+</section>
+
+<section class="card">
+ <h2>🎵 Musique</h2>
+ <label class="upload" for="music">＋ AJOUTER UNE MUSIQUE</label>
+ <input id="music" type="file" accept="audio/*">
+ <p id="musicName">Aucune musique ajoutée.</p>
+ <audio id="audio" controls style="width:100%;display:none"></audio>
+ <div class="control" style="margin-top:12px">
+  <label>VOLUME MUSIQUE <span id="volumeText">70%</span></label>
+  <input id="volume" type="range" min="0" max="100" value="70">
+ </div>
+</section>
+
+<section class="card">
+ <h2>📤 Exportation</h2>
+ <p>Assemble les clips dans l'ordre de ta bibliothèque et applique tes réglages.</p>
+ <button class="full" id="export" disabled>⬇ EXPORTER MON MONTAGE</button>
+ <div class="status" id="status">En attente de clips.</div>
+ <p class="note">
+ Export WebM avec MediaRecorder lorsque le navigateur le prend en charge.
+ Garde cette page ouverte pendant le rendu. Le téléchargement est local.
+ </p>
+</section>
+
+</main>
+
+<nav>
+ <button onclick="document.getElementById('files').click()"><span>＋</span>Importer</button>
+ <button onclick="document.querySelector('.preview').scrollIntoView({behavior:'smooth'})"><span>✂️</span>Studio</button>
+ <button onclick="document.getElementById('export').scrollIntoView({behavior:'smooth'})"><span>⬇</span>Exporter</button>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id);
+const video=$('video');
+const canvas=document.createElement('canvas');
+const ctx=canvas.getContext('2d');
+
+let clips=[];
+let selected=-1;
+let musicURL=null;
+let videoStream=null;
+let musicStream=null;
+let animation=null;
+
+function message(text){$('status').textContent=text}
+function duration(n){return Number(n||0).toFixed(1)+' s'}
+
+$('files').addEventListener('change',e=>{
+ for(const file of e.target.files){
+  if(!file.type.startsWith('video/'))continue;
+  clips.push({
+   file,
+   url:URL.createObjectURL(file),
+   name:file.name,
+   start:0,
+   end:null
+  });
+ }
+ render();
+ if(selected<0&&clips.length)select(0);
+ e.target.value='';
+});
+
+function render(){
+ $('cliplist').innerHTML='';
+ if(!clips.length){
+  $('cliplist').innerHTML='<p>Aucune vidéo importée.</p>';
+  return;
+ }
+ clips.forEach((clip,i)=>{
+  const div=document.createElement('div');
+  div.className='clip'+(i===selected?' selected':'');
+  const name=document.createElement('div');
+  name.className='clipname';
+  name.textContent=(i+1)+'. '+clip.name;
+  const choose=document.createElement('button');
+  choose.textContent='Ouvrir';
+  choose.onclick=()=>select(i);
+  const up=document.createElement('button');
+  up.textContent='↑';
+  up.disabled=i===0;
+  up.onclick=()=>move(i,-1);
+  const down=document.createElement('button');
+  down.textContent='↓';
+  down.disabled=i===clips.length-1;
+  down.onclick=()=>move(i,1);
+  const del=document.createElement('button');
+  del.textContent='✕';
+  del.className='secondary';
+  del.onclick=()=>removeClip(i);
+  div.append(name,choose,up,down,del);
+  $('cliplist').appendChild(div);
+ });
+ $('export').disabled=!clips.length;
+ $('auto').disabled=!clips.length;
+}
+
+function select(i){
+ selected=i;
+ const clip=clips[i];
+ video.src=clip.url;
+ video.hidden=false;
+ $('placeholder').style.display='none';
+ video.onloadedmetadata=()=>{
+  if(clip.end===null)clip.end=video.duration;
+  $('start').max=video.duration;
+  $('end').max=video.duration;
+  $('start').value=clip.start;
+  $('end').value=clip.end;
+  $('start').disabled=false;
+  $('end').disabled=false;
+  $('startText').textContent=duration(clip.start);
+  $('endText').textContent=duration(clip.end);
+  $('play').disabled=false;
+  message('Clip chargé : '+clip.name);
+ };
+ video.load();
+ render();
+}
+
+function move(i,delta){
+ const target=i+delta;
+ if(target<0||target>=clips.length)return;
+ [clips[i],clips[target]]=[clips[target],clips[i]];
+ if(selected===i)selected=target;
+ else if(selected===target)selected=i;
+ render();
+}
+
+function removeClip(i){
+ URL.revokeObjectURL(clips[i].url);
+ clips.splice(i,1);
+ if(!clips.length){
+  selected=-1;video.pause();video.removeAttribute('src');
+  video.hidden=true;$('placeholder').style.display='block';
+  $('start').disabled=true;$('end').disabled=true;
+  $('play').disabled=true;
+ }else{
+  selected=-1;select(Math.min(i,clips.length-1));
+ }
+ render();
+}
+
+$('start').addEventListener('input',()=>{
+ if(selected<0)return;
+ let v=Number($('start').value);
+ const clip=clips[selected];
+ if(v>=clip.end){v=Math.max(0,clip.end-.1);$('start').value=v}
+ clip.start=v;
+ $('startText').textContent=duration(v);
+ video.currentTime=v;
+});
+
+$('end').addEventListener('input',()=>{
+ if(selected<0)return;
+ let v=Number($('end').value);
+ const clip=clips[selected];
+ if(v<=clip.start){v=Math.min(video.duration,clip.start+.1);$('end').value=v}
+ clip.end=v;
+ $('endText').textContent=duration(v);
+});
+
+$('play').onclick=async()=>{
+ if(video.paused){
+  if(video.currentTime<Number($('start').value)||
+     video.currentTime>=Number($('end').value)){
+   video.currentTime=Number($('start').value);
+  }
+  video.playbackRate=Number($('speed').value);
+  try{await video.play();$('play').textContent='Ⅱ Pause'}
+  catch(e){message('Lecture impossible : '+e.message)}
+ }else{
+  video.pause();$('play').textContent='▶ Lire';
+ }
+};
+
+video.addEventListener('timeupdate',()=>{
+ if(!video.paused&&video.currentTime>=Number($('end').value)){
+  video.pause();$('play').textContent='▶ Lire';
+ }
+});
+
+$('title').addEventListener('input',()=>{
+ $('caption').textContent=$('title').value;
+});
+
+$('filter').addEventListener('change',()=>{
+ video.style.filter=$('filter').value;
+});
+
+$('format').addEventListener('change',()=>{
+ const f=$('format').value;
+ $('preview').style.aspectRatio=
+  f==='portrait'?'9/16':f==='square'?'1/1':'16/9';
+});
+
+$('speed').addEventListener('change',()=>{
+ video.playbackRate=Number($('speed').value);
+});
+
+$('music').addEventListener('change',e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ if(musicURL)URL.revokeObjectURL(musicURL);
+ musicURL=URL.createObjectURL(file);
+ $('audio').src=musicURL;
+ $('audio').style.display='block';
+ $('musicName').textContent='🎵 '+file.name;
+ e.target.value='';
+});
+
+$('volume').addEventListener('input',()=>{
+ $('volumeText').textContent=$('volume').value+'%';
+ $('audio').volume=Number($('volume').value)/100;
+});
+
+$('auto').onclick=()=>{
+ if(!clips.length)return;
+ clips.forEach(c=>{c.start=0});
+ if(selected>=0){
+  clips[selected].end=video.duration;
+  $('start').value=0;
+  $('end').value=video.duration;
+  $('startText').textContent='0.0 s';
+  $('endText').textContent=duration(video.duration);
+ }
+ $('title').value='🔥 GAMING HIGHLIGHT';
+ $('caption').textContent=$('title').value;
+ $('filter').value='contrast(1.25) saturate(1.5)';
+ video.style.filter=$('filter').value;
+ $('format').value='portrait';
+ $('format').dispatchEvent(new Event('change'));
+ message('Préréglage Hype appliqué ! Vérifie ton montage avant export.');
+};
+
+function wait(ms){return new Promise(r=>setTimeout(r,ms))}
+function loadVideo(url){
+ return new Promise((resolve,reject)=>{
+  video.pause();
+  video.onloadedmetadata=()=>resolve();
+  video.onerror=()=>reject(new Error('Impossible de lire un clip.'));
+  video.src=url;video.load();
+ });
+}
+function seek(time){
+ return new Promise(resolve=>{
+  if(Math.abs(video.currentTime-time)<.05)return resolve();
+  video.onseeked=()=>resolve();
+  video.currentTime=time;
+ });
+}
+
+function drawFrame(){
+ if(video.readyState>=2&&video.videoWidth){
+  const w=canvas.width,h=canvas.height;
+  const vw=video.videoWidth,vh=video.videoHeight;
+  const scale=Math.max(w/vw,h/vh);
+  const dw=vw*scale,dh=vh*scale;
+  ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);
+  ctx.save();
+  ctx.filter=$('filter').value;
+  ctx.drawImage(video,(w-dw)/2,(h-dh)/2,dw,dh);
+  ctx.restore();
+  const title=$('title').value;
+  if(title){
+   ctx.save();
+   ctx.font='bold 54px Arial';
+   ctx.textAlign='center';
+   ctx.lineWidth=5;
+   ctx.strokeStyle='black';
+   ctx.fillStyle='white';
+   ctx.strokeText(title,w/2,h*.88,w*.9);
+   ctx.fillText(title,w/2,h*.88,w*.9);
+   ctx.restore();
+  }
+ }
+}
+
+function animationLoop(){
+ drawFrame();
+ animation=requestAnimationFrame(animationLoop);
+}
+
+$('export').onclick=async()=>{
+ if(!clips.length)return;
+ if(!window.MediaRecorder||!canvas.captureStream||
+    !video.captureStream){
+  message('Export non pris en charge. Essaie Chrome à jour sur Android.');
+  return;
+ }
+ const button=$('export');
+ button.disabled=true;
+ button.textContent='RENDU EN COURS...';
+ let recorder;
+ let output;
+ try{
+  const format=$('format').value;
+  canvas.width=format==='portrait'?720:format==='square'?720:1280;
+  canvas.height=format==='portrait'?1280:format==='square'?720:720;
+
+  const canvasStream=canvas.captureStream(30);
+  const first=clips[0];
+  await loadVideo(first.url);
+  await seek(first.start);
+  videoStream=video.captureStream();
+
+  output=new MediaStream([
+   ...canvasStream.getVideoTracks(),
+   ...videoStream.getAudioTracks()
+  ]);
+
+  if(musicURL&&$('audio').captureStream){
+   musicStream=$('audio').captureStream();
+   musicStream.getAudioTracks().forEach(t=>output.addTrack(t));
+  }
+
+  let mime='video/webm;codecs=vp9,opus';
+  if(!MediaRecorder.isTypeSupported(mime))mime='video/webm;codecs=vp8,opus';
+  if(!MediaRecorder.isTypeSupported(mime))mime='video/webm';
+
+  recorder=new MediaRecorder(output,{mimeType:mime});
+  const chunks=[];
+  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  const finished=new Promise(resolve=>{
+   recorder.onstop=()=>{
+    const blob=new Blob(chunks,{type:mime});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;a.download='CLIPGO-GAMING-MONTAGE.webm';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    resolve();
+   };
+  });
+
+  recorder.start(500);
+  animationLoop();
+  message('Rendu en cours... ne ferme pas la page.');
+
+  if(musicURL){
+   $('audio').currentTime=0;
+   $('audio').volume=Number($('volume').value)/100;
+   await $('audio').play().catch(()=>{});
+  }
+
+  for(let i=0;i<clips.length;i++){
+   const clip=clips[i];
+   await loadVideo(clip.url);
+   await seek(clip.start);
+   video.playbackRate=Number($('speed').value);
+   await video.play();
+   await new Promise(resolve=>{
+    const check=()=>{
+     if(video.currentTime>=clip.end||video.ended){
+      video.pause();resolve();
+     }else{
+      setTimeout(check,40);
+     }
+    };
+    check();
+   });
+  }
+
+  video.pause();
+  if(animation)cancelAnimationFrame(animation);
+  $('audio').pause();
+  recorder.stop();
+  await finished;
+  message('🎉 Montage exporté ! Cherche CLIPGO-GAMING-MONTAGE.webm dans tes téléchargements.');
+ }catch(error){
+  if(animation)cancelAnimationFrame(animation);
+  if(recorder&&recorder.state!=='inactive')recorder.stop();
+  message('Erreur export : '+error.message+'. Essaie un clip plus court ou Chrome.');
+ }finally{
+  if(output)output.getTracks().forEach(t=>t.stop());
+  button.disabled=false;
+  button.textContent='⬇ EXPORTER MON MONTAGE';
+ }
+};
+
+render();
 </script>
 </body>
 </html>
