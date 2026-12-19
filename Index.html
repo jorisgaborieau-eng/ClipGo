@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLIPGO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101018;color:white;font-family:Arial,sans-serif}
+header{padding:22px;background:#191925;text-align:center}
+h1{color:#8b70ff;margin:0;font-size:32px}
+main{padding:20px}
+button,.upload{background:#7957ff;color:white;border:0;border-radius:12px;padding:14px;width:100%;margin:8px 0;font-size:16px;display:block;text-align:center}
+section{background:#1d1d2b;padding:16px;border-radius:15px;margin-bottom:16px}
+input{display:none}
+video{width:100%;border-radius:12px;margin-top:12px}
+#gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+small{color:#aaa}
+</style>
+</head>
+<body>
+<header>
+<h1>CLIPGO</h1>
+<p>TES CLIPS. TON STYLE. TON MOMENT.</p>
+</header>
+<main>
+<section>
+<h2>🎮 Mes clips</h2>
+<label class="upload" for="files">+ Importer mes clips</label>
+<input id="files" type="file" accept="video/*" multiple>
+<div id="gallery"></div>
+</section>
+<section>
+<h2>✂️ Auto-Edit</h2>
+<p>Crée ton montage rapidement.</p>
+<button onclick="autoEdit()">Lancer Auto-Edit</button>
+<p id="status">Aucun montage lancé.</p>
+</section>
+<section>
+<h2>🎬 Custom Edit</h2>
+<p>Prépare ton montage personnalisé.</p>
+<button onclick="customEdit()">Ouvrir Custom Edit</button>
+<p id="custom"></p>
+</section>
+<section>
+<h2>⭐ Mon CLIPGO</h2>
+<p>Ta galerie de moments gaming.</p>
+</section>
+</main>
+<script>
+const files=document.getElementById('files');
+files.onchange=()=>{
+const gallery=document.getElementById('gallery');
+gallery.innerHTML='';
+[...files.files].forEach(file=>{
+const url=URL.createObjectURL(file);
+const video=document.createElement('video');
+video.src=url;
+video.controls=true;
+gallery.appendChild(video);
+});
+};
+function autoEdit(){
+document.getElementById('status').textContent=
+"Ton clip est prêt à être prévisualisé !";
+}
+function customEdit(){
+document.getElementById('custom').textContent=
+"Mode Custom Edit sélectionné.";
+}
+</script>
+</body>
+</html>
